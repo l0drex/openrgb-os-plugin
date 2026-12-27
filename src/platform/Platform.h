@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "AccentColorSource.h"
+#include "ActivitySource.h"
 #include "ColorSchemeSource.h"
 #include "GameModeSource.h"
 
@@ -16,4 +17,5 @@ namespace Platform
     std::unique_ptr<ColorSchemeSource> createColorSchemeSource();
     std::unique_ptr<AccentColorSource> createAccentColorSource();
     std::unique_ptr<GameModeSource> createGameModeSource();
+    std::unique_ptr<ActivitySource> createActivitySource();
 }

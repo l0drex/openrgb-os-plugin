@@ -4,10 +4,12 @@
 #include <QTest>
 
 #include "tst_accentcolorsync.h"
+#include "tst_activitysync.h"
 #include "tst_colorschemesync.h"
 #include "tst_gamemodesync.h"
 #include "tst_profilechooser.h"
 #ifdef Q_OS_LINUX
+#include "tst_kdeactivities.h"
 #include "tst_portal.h"
 #endif
 
@@ -19,6 +21,9 @@ int main(int argc, char** argv)
     AccentColorSyncTest accentColorSync;
     failures += QTest::qExec(&accentColorSync, argc, argv);
 
+    ActivitySyncTest    activitySync;
+    failures += QTest::qExec(&activitySync, argc, argv);
+
     ColorSchemeSyncTest colorSchemeSync;
     failures += QTest::qExec(&colorSchemeSync, argc, argv);
 
@@ -29,6 +34,9 @@ int main(int argc, char** argv)
     failures += QTest::qExec(&profileChooser, argc, argv);
 
 #ifdef Q_OS_LINUX
+    KdeActivitiesTest   kdeActivities;
+    failures += QTest::qExec(&kdeActivities, argc, argv);
+
     PortalTest          portal;
     failures += QTest::qExec(&portal, argc, argv);
 #endif

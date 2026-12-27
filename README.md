@@ -5,6 +5,7 @@ An [OpenRGB](https://openrgb.org) plugin that syncs your RGB devices with the sy
 | Sync option         | What it does                                              | Linux | Windows | macOS |
 |---------------------|-----------------------------------------------------------|-------|---------|-------|
 | Game mode           | Loads a profile while a game is running                   | ✓     | –       | –     |
+| Activity            | Loads a different profile for each KDE Plasma activity    | ✓     | –       | –     |
 | Dark and light mode | Loads one profile in dark mode and another in light mode  | ✓     | –       | –     |
 | Accent color        | Shows the accent color of the system on selected devices  | ✓     | –       | –     |
 
@@ -25,11 +26,18 @@ games that use it, for example those started with `gamemoderun`. When the game e
 profile is loaded. Without one, the options below decide; if they do not select a profile either, the
 game profile stays.
 
-On Linux, everything is read from the desktop portals (`org.freedesktop.portal.Settings` and, for game
+On Linux, everything except activities is read from the desktop portals (`org.freedesktop.portal.Settings` and, for game
 mode, `org.freedesktop.portal.GameMode` version 4), so a portal backend for your desktop must be
 installed. "No preference" is treated as light mode, since
 that is what e.g. GNOME reports for its default style. Not every desktop reports an accent color; the
 tab shows what was received.
+
+Activities only exist in KDE Plasma and have no portal, so they are read from Plasma's activity manager.
+The Flatpak of OpenRGB needs permission for that:
+
+```sh
+flatpak override --user --talk-name=org.kde.ActivityManager org.openrgb.OpenRGB
+```
 
 ## Building
 

@@ -16,3 +16,8 @@ std::unique_ptr<GameModeSource> Platform::createGameModeSource()
 {
     return nullptr;
 }
+
+std::unique_ptr<ActivitySource> Platform::createActivitySource()
+{
+    return nullptr;
+}
