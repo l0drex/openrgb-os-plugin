@@ -3,6 +3,6 @@
     \"Name\": \"System Sync\",
     \"VersionStr\": \"$$PLUGIN_VERSION\",
     \"Commit\": \"$$GIT_COMMIT_ID\",
-    \"Url\": \"\",
+    \"Url\": \"$$PLUGIN_URL\",
     \"OpenRGBPluginAPIVersion\": 5
 }

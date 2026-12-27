@@ -30,6 +30,7 @@ OpenRGBPluginInfo SystemSyncPlugin::GetPluginInfo()
     info.Description        = "Sync the RGB devices with the system";
     info.Version            = PLUGIN_VERSION;
     info.Commit             = GIT_COMMIT_ID;
+    info.URL                = PLUGIN_URL;
     info.Location           = OPENRGB_PLUGIN_LOCATION_TOP;
     info.Label              = PLUGIN_NAME;
     info.ProtocolVersion    = 0;
