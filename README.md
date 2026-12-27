@@ -43,8 +43,19 @@ qmake6 ..      # qmake-qt5 for Qt 5
 make
 ```
 
+For the Flatpak of OpenRGB, build with the KDE SDK of the runtime it uses instead. A plugin that was
+built with a newer Qt does not load. `flatpak info org.openrgb.OpenRGB` shows the runtime version, e.g.
+6.10:
+
+```sh
+flatpak install org.kde.Sdk//6.10
+flatpak run --command=sh --filesystem="$PWD" --cwd="$PWD" org.kde.Sdk//6.10 \
+    -c "mkdir -p build && cd build && qmake6 .. && make"
+```
+
 Then install `libOpenRGBSystemSyncPlugin.so` with *Settings → Plugins → Install Plugin* in OpenRGB,
-or copy it to `~/.config/OpenRGB/plugins/`.
+or copy it to `~/.config/OpenRGB/plugins/`
+(Flatpak: `~/.var/app/org.openrgb.OpenRGB/config/OpenRGB/plugins/`).
 
 To run the tests (needs `dbus-run-session`):
 
