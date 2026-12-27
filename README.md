@@ -4,6 +4,7 @@ An [OpenRGB](https://openrgb.org) plugin that syncs your RGB devices with the sy
 
 | Sync option         | What it does                                              | Linux | Windows | macOS |
 |---------------------|-----------------------------------------------------------|-------|---------|-------|
+| Game mode           | Loads a profile while a game is running                   | ✓     | –       | –     |
 | Dark and light mode | Loads one profile in dark mode and another in light mode  | ✓     | –       | –     |
 | Accent color        | Shows the accent color of the system on all devices       | ✓     | –       | –     |
 
@@ -14,10 +15,19 @@ An [OpenRGB](https://openrgb.org) plugin that syncs your RGB devices with the sy
 
 The options are applied when OpenRGB starts or rescans the devices (overriding OpenRGB's own startup
 profile), and whenever the setting changes in the system. Profiles and colors you set by hand stay
-active until then. If both options are enabled, the accent color is shown on top of the profile.
+active until then.
 
-On Linux, both settings are read from the `org.freedesktop.portal.Settings` desktop portal, so a
-portal backend for your desktop must be installed. "No preference" is treated as light mode, since
+If several enabled options select a profile, the one furthest up in the tab wins. The accent color is
+shown on top of any profile.
+
+*Game mode* follows [Feral GameMode](https://github.com/FeralInteractive/gamemode), so it only notices
+games that use it, for example those started with `gamemoderun`. When the game ends, the *otherwise*
+profile is loaded. Without one, the options below decide; if they do not select a profile either, the
+game profile stays.
+
+On Linux, everything is read from the desktop portals (`org.freedesktop.portal.Settings` and, for game
+mode, `org.freedesktop.portal.GameMode` version 4), so a portal backend for your desktop must be
+installed. "No preference" is treated as light mode, since
 that is what e.g. GNOME reports for its default style. Not every desktop reports an accent color; the
 tab shows what was received.
 
@@ -47,19 +57,20 @@ qmake6 ../tests && make check
 
 ```
 src/SystemSyncPlugin.*   OpenRGB entry point, the only code that uses the plugin API
-src/core/                Interfaces: SyncOption, RGBActions
+src/core/                Interfaces (SyncOption, RGBActions) and what options share
 src/options/             The sync options, platform independent
 src/platform/            Platform.h declares what options need from the system,
                          one subdirectory per platform implements it
 ```
 
 **Another platform:** implement the factories of `platform/Platform.h` in a new subdirectory and add
-it to `src/src.pri`. These return a `ColorSchemeSource` and an `AccentColorSource`, which call
-`setCurrent()` when the setting changes; return `nullptr` for what the platform does not have.
+it to `src/src.pri`. Each returns a source, which calls its setter when the system changes; return
+`nullptr` for what the platform does not have.
 Platforms without an implementation use `platform/unsupported`, which disables the options in the UI.
 
 **Another sync option:** subclass `SyncOption` and add it to `options/SyncOptions.cpp`. Settings and UI
-are picked up from there. If it needs something new from the system, add an interface and a factory to
+are picked up from there. An option that loads profiles overrides `wantedProfile()`; the order in that
+file is the priority. If it needs something new from the system, add an interface and a factory to
 `platform/`.
 
 ## License

@@ -6,6 +6,7 @@
 #include <QGroupBox>
 #include <QLabel>
 
+#include "core/Settings.h"
 #include "ui/ProfileBox.h"
 
 namespace
@@ -13,12 +14,6 @@ namespace
     const char* const KEY_ENABLED       = "enabled";
     const char* const KEY_DARK_PROFILE  = "dark_profile";
     const char* const KEY_LIGHT_PROFILE = "light_profile";
-
-    QString readString(const nlohmann::json& settings, const char* key)
-    {
-        const auto it = settings.find(key);
-        return (it != settings.end() && it->is_string()) ? QString::fromStdString(it->get<std::string>()) : QString();
-    }
 }
 
 ColorSchemeSync::ColorSchemeSync(RGBActions& actions, std::unique_ptr<ColorSchemeSource> source, QObject* parent)
@@ -58,15 +53,9 @@ nlohmann::json ColorSchemeSync::settings() const
 
 void ColorSchemeSync::setSettings(const nlohmann::json& settings)
 {
-    if(!settings.is_object())
-    {
-        return;
-    }
-
-    const auto enabled  = settings.find(KEY_ENABLED);
-    m_enabled           = enabled != settings.end() && enabled->is_boolean() && enabled->get<bool>();
-    m_darkProfile       = readString(settings, KEY_DARK_PROFILE);
-    m_lightProfile      = readString(settings, KEY_LIGHT_PROFILE);
+    m_enabled           = Settings::readBool(settings, KEY_ENABLED);
+    m_darkProfile       = Settings::readString(settings, KEY_DARK_PROFILE);
+    m_lightProfile      = Settings::readString(settings, KEY_LIGHT_PROFILE);
 }
 
 void ColorSchemeSync::start()

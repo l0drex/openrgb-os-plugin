@@ -5,6 +5,7 @@
 
 #include "tst_accentcolorsync.h"
 #include "tst_colorschemesync.h"
+#include "tst_gamemodesync.h"
 #include "tst_profilechooser.h"
 #ifdef Q_OS_LINUX
 #include "tst_portal.h"
@@ -20,6 +21,9 @@ int main(int argc, char** argv)
 
     ColorSchemeSyncTest colorSchemeSync;
     failures += QTest::qExec(&colorSchemeSync, argc, argv);
+
+    GameModeSyncTest    gameModeSync;
+    failures += QTest::qExec(&gameModeSync, argc, argv);
 
     ProfileChooserTest  profileChooser;
     failures += QTest::qExec(&profileChooser, argc, argv);

@@ -16,4 +16,5 @@ private slots:
     void survivesMissingAndRestartedPortal();
     void ignoresOutdatedRead();
     void readsAccentColor();
+    void followsGameMode();
 };

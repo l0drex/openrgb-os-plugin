@@ -13,6 +13,7 @@
 #include <QRegularExpression>
 #include <QTest>
 
+#include "platform/linux/PortalGameModeSource.h"
 #include "platform/linux/PortalSources.h"
 
 namespace
@@ -20,6 +21,8 @@ namespace
     const QString SERVICE   = "org.freedesktop.portal.Desktop";
     const QString PATH      = "/org/freedesktop/portal/desktop";
     const QString INTERFACE = "org.freedesktop.portal.Settings";
+    const QString GAME_MODE = "org.freedesktop.portal.GameMode";
+    const QString PROPERTIES = "org.freedesktop.DBus.Properties";
 
     class FakePortal : public QDBusVirtualObject
     {
@@ -40,6 +43,12 @@ namespace
 
         bool handleMessage(const QDBusMessage& message, const QDBusConnection& connection) override
         {
+            if(message.interface() == PROPERTIES && message.member() == "Get")
+            {
+                connection.send(message.createReply(QVariant::fromValue(QDBusVariant(gameMode))));
+                return true;
+            }
+
             if(message.interface() != INTERFACE)
             {
                 return false;
@@ -89,6 +98,13 @@ namespace
             bus.send(signal);
         }
 
+        void changeProperty(const QString& interface, const QString& name, const QVariant& newValue)
+        {
+            QDBusMessage signal = QDBusMessage::createSignal(PATH, PROPERTIES, "PropertiesChanged");
+            signal << interface << QVariantMap {{name, newValue}} << QStringList();
+            bus.send(signal);
+        }
+
         void change(uint newValue)
         {
             value = newValue;
@@ -99,6 +115,7 @@ namespace
         uint                value;
         bool                old;
         bool                delayed = false;
+        bool                gameMode = false;
         int                 reads = 0;
         QList<QDBusMessage> pending;
     };
@@ -202,4 +219,28 @@ void PortalTest::readsAccentColor()
     QTRY_VERIFY(source.current().isValid());
     change(QString("garbage"));
     QTRY_VERIFY(!source.current().isValid());
+}
+
+void PortalTest::followsGameMode()
+{
+    PortalGameModeSource    source;
+    QSignalSpy              changed(&source, &GameModeSource::changed);
+
+    {
+        FakePortal portal(0);
+        source.start();
+        QVERIFY(!source.active().has_value());
+        QTRY_COMPARE(source.active(), std::optional<bool>(false));
+
+        portal.changeProperty("org.example", "Active", true);
+        portal.changeProperty(GAME_MODE, "version", 5u);
+        portal.changeProperty(GAME_MODE, "Active", false);
+        portal.changeProperty(GAME_MODE, "Active", true);
+        QTRY_COMPARE(source.active(), std::optional<bool>(true));
+        QCOMPARE(int(changed.count()), 2);
+    }
+
+    // The game ended while the portal was restarting
+    FakePortal restarted(0);
+    QTRY_COMPARE(source.active(), std::optional<bool>(false));
 }

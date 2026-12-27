@@ -6,6 +6,8 @@
 #include <QGroupBox>
 #include <QLabel>
 
+#include "core/Settings.h"
+
 namespace
 {
     const char* const KEY_ENABLED = "enabled";
@@ -43,11 +45,7 @@ nlohmann::json AccentColorSync::settings() const
 
 void AccentColorSync::setSettings(const nlohmann::json& settings)
 {
-    if(settings.is_object())
-    {
-        const auto enabled  = settings.find(KEY_ENABLED);
-        m_enabled           = enabled != settings.end() && enabled->is_boolean() && enabled->get<bool>();
-    }
+    m_enabled = Settings::readBool(settings, KEY_ENABLED);
 }
 
 void AccentColorSync::start()

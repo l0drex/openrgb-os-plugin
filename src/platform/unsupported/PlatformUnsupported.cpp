@@ -11,3 +11,8 @@ std::unique_ptr<AccentColorSource> Platform::createAccentColorSource()
 {
     return nullptr;
 }
+
+std::unique_ptr<GameModeSource> Platform::createGameModeSource()
+{
+    return nullptr;
+}
