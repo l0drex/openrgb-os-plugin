@@ -12,7 +12,7 @@
 #include <QRegularExpression>
 #include <QTest>
 
-#include "platform/linux/PortalColorSchemeSource.h"
+#include "platform/linux/PortalSources.h"
 
 namespace
 {
@@ -132,7 +132,7 @@ void PortalTest::fallsBackToRead()
 void PortalTest::survivesMissingAndRestartedPortal()
 {
     PortalColorSchemeSource source;
-    QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Cannot read the color scheme"));
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Cannot read color-scheme"));
     source.start();
     QTest::qWait(200);
     QCOMPARE(source.current(), ColorScheme::Unknown);

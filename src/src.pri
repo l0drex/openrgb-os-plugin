@@ -19,8 +19,10 @@ SOURCES += \
 # Each platform provides one implementation of platform/Platform.h
 linux {
     QT      += dbus
-    HEADERS += $$PWD/platform/linux/PortalColorSchemeSource.h
-    SOURCES += $$PWD/platform/linux/PortalColorSchemeSource.cpp \
+    HEADERS += $$PWD/platform/linux/PortalSetting.h \
+               $$PWD/platform/linux/PortalSources.h
+    SOURCES += $$PWD/platform/linux/PortalSetting.cpp \
+               $$PWD/platform/linux/PortalSources.cpp \
                $$PWD/platform/linux/PlatformLinux.cpp
 } else {
     SOURCES += $$PWD/platform/unsupported/PlatformUnsupported.cpp
