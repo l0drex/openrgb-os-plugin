@@ -5,18 +5,21 @@ An [OpenRGB](https://openrgb.org) plugin that syncs your RGB devices with the sy
 | Sync option         | What it does                                              | Linux | Windows | macOS |
 |---------------------|-----------------------------------------------------------|-------|---------|-------|
 | Dark and light mode | Loads one profile in dark mode and another in light mode  | ✓     | –       | –     |
+| Accent color        | Shows the accent color of the system on all devices       | ✓     | –       | –     |
 
 ## Usage
 
 1. Save the profiles you want to use in OpenRGB.
-2. Open the *System Sync* tab, enable *Dark and light mode* and select a profile for each mode.
+2. Open the *System Sync* tab, enable the options you want, and select a profile for each mode.
 
-The profile is loaded when OpenRGB starts (overriding OpenRGB's own startup profile), and whenever
-the system switches modes. Profiles you load by hand stay active until the next switch.
+The options are applied when OpenRGB starts or rescans the devices (overriding OpenRGB's own startup
+profile), and whenever the setting changes in the system. Profiles and colors you set by hand stay
+active until then. If both options are enabled, the accent color is shown on top of the profile.
 
-On Linux, the color scheme is read from the `org.freedesktop.portal.Settings` desktop portal, so a
+On Linux, both settings are read from the `org.freedesktop.portal.Settings` desktop portal, so a
 portal backend for your desktop must be installed. "No preference" is treated as light mode, since
-that is what e.g. GNOME reports for its default style.
+that is what e.g. GNOME reports for its default style. Not every desktop reports an accent color; the
+tab shows what was received.
 
 ## Building
 
@@ -51,8 +54,9 @@ src/platform/            Platform.h declares what options need from the system,
 ```
 
 **Another platform:** implement the factories of `platform/Platform.h` in a new subdirectory and add
-it to `src/src.pri`. For dark mode, that is a `ColorSchemeSource` that calls `setCurrent()`.
-Platforms without an implementation use `platform/unsupported`, which disables the option in the UI.
+it to `src/src.pri`. These return a `ColorSchemeSource` and an `AccentColorSource`, which call
+`setCurrent()` when the setting changes; return `nullptr` for what the platform does not have.
+Platforms without an implementation use `platform/unsupported`, which disables the options in the UI.
 
 **Another sync option:** subclass `SyncOption` and add it to `options/SyncOptions.cpp`. Settings and UI
 are picked up from there. If it needs something new from the system, add an interface and a factory to

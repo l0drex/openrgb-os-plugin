@@ -43,6 +43,7 @@ public:
 private:
     QStringList         profiles() const override;
     bool                loadProfile(const QString& name) override;
+    void                setColor(const QColor& color) override;
 
     void                saveSettings();
     void                handleDevicesChanged();

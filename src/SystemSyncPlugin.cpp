@@ -210,6 +210,11 @@ bool SystemSyncPlugin::loadProfile(const QString& name)
     if(success)
     {
         m_api->LogEntry(__FILE__, __LINE__, LOG_LEVEL_INFO, "[%s] Loaded profile %s", PLUGIN_NAME, profile.c_str());
+
+        for(const std::unique_ptr<SyncOption>& option : m_options)
+        {
+            option->profileLoaded();
+        }
     }
     else
     {
@@ -217,6 +222,36 @@ bool SystemSyncPlugin::loadProfile(const QString& name)
     }
 
     return success;
+}
+
+void SystemSyncPlugin::setColor(const QColor& color)
+{
+    const RGBColor rgb = ToRGBColor(color.red(), color.green(), color.blue());
+
+    for(RGBControllerInterface* controller : m_api->GetRGBControllers())
+    {
+        // Selects a mode that shows a static color, if there is one
+        controller->SetCustomMode();
+
+        const int mode = controller->GetActiveMode();
+
+        if(mode >= 0 && controller->GetModeColorMode(mode) == MODE_COLORS_MODE_SPECIFIC)
+        {
+            for(unsigned int i = 0; i < controller->GetModeColorsCount(mode); i++)
+            {
+                controller->SetModeColor(mode, i, rgb);
+            }
+
+            controller->UpdateMode();
+        }
+        else
+        {
+            controller->SetAllColors(rgb);
+            controller->UpdateLEDs();
+        }
+    }
+
+    m_api->LogEntry(__FILE__, __LINE__, LOG_LEVEL_INFO, "[%s] Set color %s", PLUGIN_NAME, qPrintable(color.name()));
 }
 
 void SystemSyncPlugin::saveSettings()

@@ -35,6 +35,9 @@ public:
     /// The list of OpenRGB profiles may have changed.
     virtual void            profilesChanged() {}
 
+    /// Another option has loaded a profile, which replaced everything shown on the devices.
+    virtual void            profileLoaded() {}
+
     /// Devices were added or removed. After a full rescan, OpenRGB has also loaded its startup
     /// profile again.
     virtual void            devicesChanged(bool rescanned) { Q_UNUSED(rescanned) }

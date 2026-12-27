@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <QColor>
 #include <QString>
 #include <QStringList>
 
@@ -13,4 +14,6 @@ public:
 
     virtual QStringList profiles() const                    = 0;
     virtual bool        loadProfile(const QString& name)    = 0;
+    /// Show a single color on all devices.
+    virtual void        setColor(const QColor& color)       = 0;
 };

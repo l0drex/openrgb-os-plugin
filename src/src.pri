@@ -5,6 +5,7 @@ INCLUDEPATH += $$PWD $$PWD/../third_party/openrgb
 HEADERS += \
     $$PWD/core/RGBActions.h \
     $$PWD/core/SyncOption.h \
+    $$PWD/options/AccentColorSync.h \
     $$PWD/options/ColorSchemeSync.h \
     $$PWD/options/SyncOptions.h \
     $$PWD/platform/AccentColorSource.h \
@@ -13,6 +14,7 @@ HEADERS += \
     $$PWD/ui/SyncPage.h
 
 SOURCES += \
+    $$PWD/options/AccentColorSync.cpp \
     $$PWD/options/ColorSchemeSync.cpp \
     $$PWD/options/SyncOptions.cpp \
     $$PWD/ui/SyncPage.cpp

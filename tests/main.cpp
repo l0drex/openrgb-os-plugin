@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QTest>
 
+#include "tst_accentcolorsync.h"
 #include "tst_colorschemesync.h"
 #ifdef Q_OS_LINUX
 #include "tst_portal.h"
@@ -12,6 +13,9 @@ int main(int argc, char** argv)
 {
     QApplication        app(argc, argv);
     int                 failures = 0;
+
+    AccentColorSyncTest accentColorSync;
+    failures += QTest::qExec(&accentColorSync, argc, argv);
 
     ColorSchemeSyncTest colorSchemeSync;
     failures += QTest::qExec(&colorSchemeSync, argc, argv);
