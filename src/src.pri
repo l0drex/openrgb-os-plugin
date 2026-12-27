@@ -15,6 +15,7 @@ HEADERS += \
     $$PWD/platform/ColorSchemeSource.h \
     $$PWD/platform/GameModeSource.h \
     $$PWD/platform/Platform.h \
+    $$PWD/ui/OptionBox.h \
     $$PWD/ui/ProfileBox.h \
     $$PWD/ui/SyncPage.h
 
@@ -24,6 +25,7 @@ SOURCES += \
     $$PWD/options/ColorSchemeSync.cpp \
     $$PWD/options/GameModeSync.cpp \
     $$PWD/options/SyncOptions.cpp \
+    $$PWD/ui/OptionBox.cpp \
     $$PWD/ui/ProfileBox.cpp \
     $$PWD/ui/SyncPage.cpp
 

@@ -3,7 +3,7 @@
 #include "tst_accentcolorsync.h"
 
 #include <QFloat16> // Qt 5 test headers need the complete type with recent compilers
-#include <QGroupBox>
+#include <QCheckBox>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -81,7 +81,7 @@ void AccentColorSyncTest::savesAndAppliesUserChanges()
 
     QSignalSpy               saved(&f.sync, &SyncOption::settingsChanged);
     std::unique_ptr<QWidget> widget(f.sync.createWidget());
-    qobject_cast<QGroupBox*>(widget.get())->setChecked(true);
+    widget->findChild<QCheckBox*>()->setChecked(true);
 
     QCOMPARE(int(saved.count()), 1);
     QCOMPARE(f.sync.settings(), SETTINGS);

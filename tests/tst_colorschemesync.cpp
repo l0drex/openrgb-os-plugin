@@ -3,8 +3,8 @@
 #include "tst_colorschemesync.h"
 
 #include <QFloat16> // Qt 5 test headers need the complete type with recent compilers
+#include <QCheckBox>
 #include <QComboBox>
-#include <QGroupBox>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -94,12 +94,14 @@ void ColorSchemeSyncTest::savesAndAppliesUserChanges()
 
     QSignalSpy                  saved(&f.sync, &SyncOption::settingsChanged);
     std::unique_ptr<QWidget>    widget(f.sync.createWidget());
-    QGroupBox*                  group = qobject_cast<QGroupBox*>(widget.get());
+    QCheckBox*                  enable = widget->findChild<QCheckBox*>();
     const QList<QComboBox*>     boxes = widget->findChildren<QComboBox*>();
-    QVERIFY(group);
+    QVERIFY(enable);
     QCOMPARE(int(boxes.size()), 2);
+    // Can be set up before enabling the option
+    QVERIFY(boxes[0]->isEnabled());
 
-    group->setChecked(true);
+    enable->setChecked(true);
     QVERIFY(f.actions.loaded.isEmpty());
 
     boxes[0]->setCurrentIndex(boxes[0]->findData("Night"));

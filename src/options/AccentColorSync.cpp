@@ -3,10 +3,10 @@
 #include "AccentColorSync.h"
 
 #include <QFormLayout>
-#include <QGroupBox>
 #include <QLabel>
 
 #include "core/Settings.h"
+#include "ui/OptionBox.h"
 
 namespace
 {
@@ -76,12 +76,10 @@ void AccentColorSync::devicesChanged()
 
 QWidget* AccentColorSync::createWidget()
 {
-    QGroupBox*      group   = new QGroupBox(title());
-    QFormLayout*    form    = new QFormLayout(group);
+    OptionBox*      group   = new OptionBox(title(), m_enabled);
+    QFormLayout*    form    = group->form();
     QLabel*         hint    = new QLabel(tr("Shows the accent color on all devices, replacing the colors of the profile."));
 
-    group->setCheckable(true);
-    group->setChecked(m_enabled);
     group->setEnabled(m_source != nullptr);
     hint->setWordWrap(true);
 
@@ -91,7 +89,7 @@ QWidget* AccentColorSync::createWidget()
 
     updateStatus();
 
-    connect(group, &QGroupBox::toggled, this, [this](bool checked)
+    connect(group, &OptionBox::optionToggled, this, [this](bool checked)
     {
         m_enabled = checked;
         emit settingsChanged();

@@ -3,10 +3,10 @@
 #include "GameModeSync.h"
 
 #include <QFormLayout>
-#include <QGroupBox>
 #include <QLabel>
 
 #include "core/Settings.h"
+#include "ui/OptionBox.h"
 #include "ui/ProfileBox.h"
 
 namespace
@@ -78,11 +78,9 @@ QString GameModeSync::wantedProfile() const
 
 QWidget* GameModeSync::createWidget()
 {
-    QGroupBox*      group   = new QGroupBox(title());
-    QFormLayout*    form    = new QFormLayout(group);
+    OptionBox*      group   = new OptionBox(title(), m_enabled);
+    QFormLayout*    form    = group->form();
 
-    group->setCheckable(true);
-    group->setChecked(m_enabled);
     group->setEnabled(m_source != nullptr);
 
     m_activeBox     = createProfileBox(m_activeProfile);
@@ -97,7 +95,7 @@ QWidget* GameModeSync::createWidget()
 
     updateStatus();
 
-    connect(group, &QGroupBox::toggled, this, [this](bool checked)
+    connect(group, &OptionBox::optionToggled, this, [this](bool checked)
     {
         m_enabled = checked;
         emit settingsChanged();

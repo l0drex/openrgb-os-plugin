@@ -3,7 +3,7 @@
 #include "tst_gamemodesync.h"
 
 #include <QFloat16> // Qt 5 test headers need the complete type with recent compilers
-#include <QGroupBox>
+#include <QCheckBox>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -93,7 +93,7 @@ void GameModeSyncTest::savesUserChanges()
     const QList<ProfileBox*>    boxes = widget->findChildren<ProfileBox*>();
     QCOMPARE(int(boxes.size()), 2);
 
-    qobject_cast<QGroupBox*>(widget.get())->setChecked(true);
+    widget->findChild<QCheckBox*>()->setChecked(true);
     boxes[0]->setCurrentIndex(boxes[0]->findData("Game"));
     boxes[1]->setCurrentIndex(boxes[1]->findData("Desk"));
 
