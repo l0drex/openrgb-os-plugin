@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QApplication>
+#include <QTest>
+
+#include "tst_colorschemesync.h"
+#ifdef Q_OS_LINUX
+#include "tst_portal.h"
+#endif
+
+int main(int argc, char** argv)
+{
+    QApplication        app(argc, argv);
+    int                 failures = 0;
+
+    ColorSchemeSyncTest colorSchemeSync;
+    failures += QTest::qExec(&colorSchemeSync, argc, argv);
+
+#ifdef Q_OS_LINUX
+    PortalTest          portal;
+    failures += QTest::qExec(&portal, argc, argv);
+#endif
+
+    return failures;
+}

@@ -1,0 +1,8 @@
+/build*/
+*.so
+*.o
+moc_*
+*.moc
+Makefile
+.qmake.stash
+/metadata.json

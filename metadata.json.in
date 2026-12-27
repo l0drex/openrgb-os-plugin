@@ -1,0 +1,8 @@
+{
+    \"Id\": \"SystemSyncPlugin\",
+    \"Name\": \"System Sync\",
+    \"VersionStr\": \"$$PLUGIN_VERSION\",
+    \"Commit\": \"$$GIT_COMMIT_ID\",
+    \"Url\": \"\",
+    \"OpenRGBPluginAPIVersion\": 5
+}

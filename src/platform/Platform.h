@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <memory>
+
+#include "ColorSchemeSource.h"
+
+/// Factories for everything that depends on the operating system.
+/// Exactly one implementation is compiled in, see src.pri.
+/// A factory returns nullptr if the platform does not support the feature.
+namespace Platform
+{
+    std::unique_ptr<ColorSchemeSource> createColorSchemeSource();
+}
