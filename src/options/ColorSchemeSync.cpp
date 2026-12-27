@@ -187,6 +187,15 @@ void ColorSchemeSync::profilesChanged()
     }
 }
 
+void ColorSchemeSync::devicesChanged(bool rescanned)
+{
+    // OpenRGB itself applies the active profile to hotplugged devices
+    if(rescanned)
+    {
+        apply();
+    }
+}
+
 void ColorSchemeSync::updateStatus()
 {
     if(!m_status)

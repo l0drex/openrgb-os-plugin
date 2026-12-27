@@ -141,3 +141,17 @@ void ColorSchemeSyncTest::worksWithoutPlatformSupport()
     QVERIFY(!widget->isEnabled());
     QVERIFY(actions.loaded.isEmpty());
 }
+
+void ColorSchemeSyncTest::reappliesAfterRescan()
+{
+    Fixture f;
+    f.sync.setSettings(SETTINGS);
+    f.sync.devicesChanged(true);
+    QVERIFY(f.actions.loaded.isEmpty());
+
+    f.source->set(ColorScheme::Dark);
+    f.sync.devicesChanged(false);
+    QCOMPARE(f.actions.loaded, QStringList("Night"));
+    f.sync.devicesChanged(true);
+    QCOMPARE(f.actions.loaded, QStringList({"Night", "Night"}));
+}

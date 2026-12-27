@@ -30,6 +30,7 @@ public:
     void            start() override;
     QWidget*        createWidget() override;
     void            profilesChanged() override;
+    void            devicesChanged(bool rescanned) override;
 
 private:
     /// The profile for the current color scheme, empty if there is nothing to load.

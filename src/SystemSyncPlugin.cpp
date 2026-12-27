@@ -15,6 +15,19 @@ namespace
     // Values of the log level enum in OpenRGB's LogManager.h, which is not part of the plugin API
     const unsigned int LOG_LEVEL_WARNING    = 2;
     const unsigned int LOG_LEVEL_INFO       = 3;
+
+    // Likewise, from ResourceManagerCallback.h
+    const unsigned int UPDATE_DETECTION_COMPLETE    = 2;
+    const unsigned int UPDATE_DEVICE_LIST           = 5;
+
+    const int DEVICES_CHANGED_DELAY_MS              = 500;
+}
+
+SystemSyncPlugin::SystemSyncPlugin()
+{
+    m_devicesTimer.setSingleShot(true);
+    m_devicesTimer.setInterval(DEVICES_CHANGED_DELAY_MS);
+    connect(&m_devicesTimer, &QTimer::timeout, this, &SystemSyncPlugin::handleDevicesChanged);
 }
 
 SystemSyncPlugin::~SystemSyncPlugin()
@@ -95,6 +108,7 @@ QMenu* SystemSyncPlugin::GetTrayMenu()
 
 void SystemSyncPlugin::Unload()
 {
+    m_devicesTimer.stop();
     delete m_page;
     m_options.clear();
     m_api = nullptr;
@@ -137,8 +151,36 @@ void SystemSyncPlugin::ProfileManagerUpdated(unsigned int)
     }, Qt::QueuedConnection);
 }
 
-void SystemSyncPlugin::ResourceManagerUpdated(unsigned int)
+void SystemSyncPlugin::ResourceManagerUpdated(unsigned int update_reason)
 {
+    if(update_reason != UPDATE_DETECTION_COMPLETE && update_reason != UPDATE_DEVICE_LIST)
+    {
+        return;
+    }
+
+    // May be called from any thread
+    QMetaObject::invokeMethod(this, [this, update_reason]()
+    {
+        m_rescanned |= (update_reason == UPDATE_DETECTION_COMPLETE);
+        m_devicesTimer.start();
+    }, Qt::QueuedConnection);
+}
+
+void SystemSyncPlugin::handleDevicesChanged()
+{
+    // Wait for the end of a running detection, which sends another update
+    if(!m_api || m_api->GetDetectionPercent() < 100)
+    {
+        return;
+    }
+
+    const bool rescanned = m_rescanned;
+    m_rescanned = false;
+
+    for(const std::unique_ptr<SyncOption>& option : m_options)
+    {
+        option->devicesChanged(rescanned);
+    }
 }
 
 void SystemSyncPlugin::SettingsManagerUpdated(unsigned int)

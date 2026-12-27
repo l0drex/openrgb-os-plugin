@@ -7,6 +7,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 #include <QWidget>
 
 #include "OpenRGBPluginInterface.h"
@@ -20,6 +21,7 @@ class SystemSyncPlugin : public QObject, public OpenRGBPluginInterface, private 
     Q_INTERFACES(OpenRGBPluginInterface)
 
 public:
+    SystemSyncPlugin();
     ~SystemSyncPlugin() override;
 
     OpenRGBPluginInfo   GetPluginInfo() override;
@@ -43,9 +45,14 @@ private:
     bool                loadProfile(const QString& name) override;
 
     void                saveSettings();
+    void                handleDevicesChanged();
 
     OpenRGBPluginAPIInterface*                  m_api = nullptr;
     std::vector<std::unique_ptr<SyncOption>>    m_options;
     QPointer<QWidget>                           m_page;
     QStringList                                 m_knownProfiles;
+
+    /// Merges the bursts of updates that OpenRGB sends when devices change.
+    QTimer                                      m_devicesTimer;
+    bool                                        m_rescanned = false;
 };
