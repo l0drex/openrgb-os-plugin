@@ -6,3 +6,8 @@ std::unique_ptr<ColorSchemeSource> Platform::createColorSchemeSource()
 {
     return nullptr;
 }
+
+std::unique_ptr<AccentColorSource> Platform::createAccentColorSource()
+{
+    return nullptr;
+}

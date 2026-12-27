@@ -15,4 +15,5 @@ private slots:
     void fallsBackToRead();
     void survivesMissingAndRestartedPortal();
     void ignoresOutdatedRead();
+    void readsAccentColor();
 };

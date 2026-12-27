@@ -7,3 +7,8 @@ std::unique_ptr<ColorSchemeSource> Platform::createColorSchemeSource()
 {
     return std::make_unique<PortalColorSchemeSource>();
 }
+
+std::unique_ptr<AccentColorSource> Platform::createAccentColorSource()
+{
+    return std::make_unique<PortalAccentColorSource>();
+}

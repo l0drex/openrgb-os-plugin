@@ -3,6 +3,7 @@
 #include "tst_portal.h"
 
 #include <QFloat16> // Qt 5 test headers need the complete type with recent compilers
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
@@ -53,7 +54,8 @@ namespace
             }
 
             reads++;
-            QVariant result = QVariant::fromValue(QDBusVariant(value));
+            const bool accent = message.arguments().value(1).toString() == "accent-color";
+            QVariant result = QVariant::fromValue(QDBusVariant(accent ? color(1.0, 0.5, 0.0) : QVariant(value)));
 
             if(!readOne)
             {
@@ -71,7 +73,16 @@ namespace
             return true;
         }
 
-        void change(const QString& nameSpace, const QString& key, uint newValue)
+        static QVariant color(double red, double green, double blue)
+        {
+            QDBusArgument argument;
+            argument.beginStructure();
+            argument << red << green << blue;
+            argument.endStructure();
+            return QVariant::fromValue(argument);
+        }
+
+        void change(const QString& nameSpace, const QString& key, const QVariant& newValue)
         {
             QDBusMessage signal = QDBusMessage::createSignal(PATH, INTERFACE, "SettingChanged");
             signal << nameSpace << key << QVariant::fromValue(QDBusVariant(newValue));
@@ -110,8 +121,8 @@ void PortalTest::readsAndFollows()
     QCOMPARE(source.current(), ColorScheme::Unknown);
     QTRY_COMPARE(source.current(), ColorScheme::Dark);
 
-    portal.change("org.freedesktop.appearance", "contrast", 0);
-    portal.change("org.example", "color-scheme", 2);
+    portal.change("org.freedesktop.appearance", "contrast", 0u);
+    portal.change("org.example", "color-scheme", 2u);
     portal.change(1);
     portal.change(2);
     QTRY_COMPARE(source.current(), ColorScheme::Light);
@@ -161,4 +172,34 @@ void PortalTest::ignoresOutdatedRead()
     portal.bus.send(portal.pending.takeFirst());
     QTest::qWait(100);
     QCOMPARE(source.current(), ColorScheme::Light);
+}
+
+void PortalTest::readsAccentColor()
+{
+    FakePortal              portal(1);
+    PortalAccentColorSource source;
+    QSignalSpy              changed(&source, &AccentColorSource::changed);
+
+    QVERIFY(!source.current().isValid());
+    source.start();
+    QTRY_COMPARE(source.current().name(), QString("#ff8000"));
+
+    const auto change = [&portal](const QVariant& value)
+    {
+        portal.change("org.freedesktop.appearance", "accent-color", value);
+    };
+
+    change(FakePortal::color(1.0, 0.5, 0.0));
+    change(FakePortal::color(0.0, 0.0, 1.0));
+    QTRY_COMPARE(source.current().name(), QString("#0000ff"));
+    QCOMPARE(int(changed.count()), 2);
+
+    // Out of range means that there is no accent color
+    change(FakePortal::color(-1.0, -1.0, -1.0));
+    QTRY_VERIFY(!source.current().isValid());
+
+    change(FakePortal::color(1.0, 1.0, 1.0));
+    QTRY_VERIFY(source.current().isValid());
+    change(QString("garbage"));
+    QTRY_VERIFY(!source.current().isValid());
 }

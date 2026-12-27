@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "AccentColorSource.h"
 #include "ColorSchemeSource.h"
 
 /// Factories for everything that depends on the operating system.
@@ -12,4 +13,5 @@
 namespace Platform
 {
     std::unique_ptr<ColorSchemeSource> createColorSchemeSource();
+    std::unique_ptr<AccentColorSource> createAccentColorSource();
 }

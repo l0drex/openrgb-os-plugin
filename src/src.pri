@@ -7,6 +7,7 @@ HEADERS += \
     $$PWD/core/SyncOption.h \
     $$PWD/options/ColorSchemeSync.h \
     $$PWD/options/SyncOptions.h \
+    $$PWD/platform/AccentColorSource.h \
     $$PWD/platform/ColorSchemeSource.h \
     $$PWD/platform/Platform.h \
     $$PWD/ui/SyncPage.h
