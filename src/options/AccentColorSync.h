@@ -28,7 +28,7 @@ public:
     void            start() override;
     QWidget*        createWidget() override;
     void            profileLoaded() override;
-    void            devicesChanged(bool rescanned) override;
+    void            devicesChanged() override;
 
 private:
     void            apply();

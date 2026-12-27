@@ -11,6 +11,7 @@
 #include <QWidget>
 
 #include "OpenRGBPluginInterface.h"
+#include "core/ProfileChooser.h"
 #include "core/RGBActions.h"
 #include "core/SyncOption.h"
 
@@ -50,6 +51,7 @@ private:
 
     OpenRGBPluginAPIInterface*                  m_api = nullptr;
     std::vector<std::unique_ptr<SyncOption>>    m_options;
+    std::unique_ptr<ProfileChooser>             m_chooser;
     QPointer<QWidget>                           m_page;
     QStringList                                 m_knownProfiles;
 

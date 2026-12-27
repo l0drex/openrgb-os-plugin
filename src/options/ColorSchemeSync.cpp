@@ -31,7 +31,7 @@ ColorSchemeSync::ColorSchemeSync(RGBActions& actions, std::unique_ptr<ColorSchem
         connect(m_source.get(), &ColorSchemeSource::changed, this, [this]()
         {
             updateStatus();
-            apply();
+            emit wantedProfileChanged();
         });
     }
 }
@@ -79,7 +79,7 @@ void ColorSchemeSync::start()
 
 QString ColorSchemeSync::wantedProfile() const
 {
-    switch(m_source ? m_source->current() : ColorScheme::Unknown)
+    switch(m_enabled && m_source ? m_source->current() : ColorScheme::Unknown)
     {
         case ColorScheme::Dark:
             return m_darkProfile;
@@ -94,16 +94,6 @@ QString ColorSchemeSync::wantedProfile() const
     }
 
     return QString();
-}
-
-void ColorSchemeSync::apply()
-{
-    const QString profile = wantedProfile();
-
-    if(m_enabled && !profile.isEmpty())
-    {
-        m_actions.loadProfile(profile);
-    }
 }
 
 QWidget* ColorSchemeSync::createWidget()
@@ -129,7 +119,7 @@ QWidget* ColorSchemeSync::createWidget()
     {
         m_enabled = checked;
         emit settingsChanged();
-        apply();
+        emit wantedProfileChanged();
     });
 
     return group;
@@ -142,16 +132,9 @@ QComboBox* ColorSchemeSync::createProfileBox(QString& setting)
 
     connect(box, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, box, &setting]()
     {
-        const QString before = wantedProfile();
-
         setting = box->currentData().toString();
         emit settingsChanged();
-
-        // Do not reload when editing the profile of the inactive mode
-        if(wantedProfile() != before)
-        {
-            apply();
-        }
+        emit wantedProfileChanged();
     });
 
     return box;
@@ -184,15 +167,6 @@ void ColorSchemeSync::profilesChanged()
     {
         fillProfileBox(m_darkBox, m_darkProfile);
         fillProfileBox(m_lightBox, m_lightProfile);
-    }
-}
-
-void ColorSchemeSync::devicesChanged(bool rescanned)
-{
-    // OpenRGB itself applies the active profile to hotplugged devices
-    if(rescanned)
-    {
-        apply();
     }
 }
 

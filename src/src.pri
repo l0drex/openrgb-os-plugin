@@ -3,6 +3,7 @@
 INCLUDEPATH += $$PWD $$PWD/../third_party/openrgb
 
 HEADERS += \
+    $$PWD/core/ProfileChooser.h \
     $$PWD/core/RGBActions.h \
     $$PWD/core/SyncOption.h \
     $$PWD/options/AccentColorSync.h \
@@ -14,6 +15,7 @@ HEADERS += \
     $$PWD/ui/SyncPage.h
 
 SOURCES += \
+    $$PWD/core/ProfileChooser.cpp \
     $$PWD/options/AccentColorSync.cpp \
     $$PWD/options/ColorSchemeSync.cpp \
     $$PWD/options/SyncOptions.cpp \

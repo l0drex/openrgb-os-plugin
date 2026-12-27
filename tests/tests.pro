@@ -5,8 +5,8 @@ TARGET    = tst_systemsync
 
 include(../src/src.pri)
 
-SOURCES += tst_accentcolorsync.cpp tst_colorschemesync.cpp main.cpp
-HEADERS += tst_accentcolorsync.h tst_colorschemesync.h
+SOURCES += tst_accentcolorsync.cpp tst_colorschemesync.cpp tst_profilechooser.cpp main.cpp
+HEADERS += tst_accentcolorsync.h tst_colorschemesync.h tst_profilechooser.h
 
 linux {
     SOURCES += tst_portal.cpp

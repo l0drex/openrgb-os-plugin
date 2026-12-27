@@ -16,5 +16,4 @@ private slots:
     void savesAndAppliesUserChanges();
     void keepsMissingProfile();
     void worksWithoutPlatformSupport();
-    void reappliesAfterRescan();
 };

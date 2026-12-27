@@ -14,7 +14,7 @@ class QComboBox;
 class QGroupBox;
 class QLabel;
 
-/// Loads one profile in dark mode and another one in light mode.
+/// Wants one profile in dark mode and another one in light mode.
 class ColorSchemeSync : public SyncOption
 {
     Q_OBJECT
@@ -30,13 +30,9 @@ public:
     void            start() override;
     QWidget*        createWidget() override;
     void            profilesChanged() override;
-    void            devicesChanged(bool rescanned) override;
+    QString         wantedProfile() const override;
 
 private:
-    /// The profile for the current color scheme, empty if there is nothing to load.
-    QString         wantedProfile() const;
-    void            apply();
-
     QComboBox*      createProfileBox(QString& setting);
     void            fillProfileBox(QComboBox* box, const QString& selected);
     void            updateStatus();

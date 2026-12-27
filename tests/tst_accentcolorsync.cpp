@@ -57,7 +57,7 @@ void AccentColorSyncTest::doesNothingWhenDisabled()
     f.sync.setSettings({{"enabled", "yes"}});
     f.source->set(Qt::red);
     f.sync.profileLoaded();
-    f.sync.devicesChanged(true);
+    f.sync.devicesChanged();
     QVERIFY(f.actions.colors.isEmpty());
 }
 
@@ -70,7 +70,7 @@ void AccentColorSyncTest::reappliesWhenReplaced()
 
     f.source->set(Qt::red);
     f.sync.profileLoaded();
-    f.sync.devicesChanged(false);
+    f.sync.devicesChanged();
     QCOMPARE(int(f.actions.colors.size()), 3);
 }
 
@@ -94,7 +94,7 @@ void AccentColorSyncTest::worksWithoutPlatformSupport()
     AccentColorSync sync(actions, nullptr);
     sync.setSettings(SETTINGS);
     sync.start();
-    sync.devicesChanged(true);
+    sync.devicesChanged();
     std::unique_ptr<QWidget> widget(sync.createWidget());
     QVERIFY(!widget->isEnabled());
     QVERIFY(actions.colors.isEmpty());

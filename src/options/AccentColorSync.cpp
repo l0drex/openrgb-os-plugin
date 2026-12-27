@@ -71,7 +71,7 @@ void AccentColorSync::profileLoaded()
     apply();
 }
 
-void AccentColorSync::devicesChanged(bool)
+void AccentColorSync::devicesChanged()
 {
     apply();
 }

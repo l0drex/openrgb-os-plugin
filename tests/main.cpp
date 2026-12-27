@@ -5,6 +5,7 @@
 
 #include "tst_accentcolorsync.h"
 #include "tst_colorschemesync.h"
+#include "tst_profilechooser.h"
 #ifdef Q_OS_LINUX
 #include "tst_portal.h"
 #endif
@@ -19,6 +20,9 @@ int main(int argc, char** argv)
 
     ColorSchemeSyncTest colorSchemeSync;
     failures += QTest::qExec(&colorSchemeSync, argc, argv);
+
+    ProfileChooserTest  profileChooser;
+    failures += QTest::qExec(&profileChooser, argc, argv);
 
 #ifdef Q_OS_LINUX
     PortalTest          portal;

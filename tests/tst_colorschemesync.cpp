@@ -8,6 +8,7 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include "core/ProfileChooser.h"
 #include "options/ColorSchemeSync.h"
 
 using nlohmann::json;
@@ -37,6 +38,9 @@ namespace
         FakeActions     actions;
         FakeSource*     source = new FakeSource();
         ColorSchemeSync sync { actions, std::unique_ptr<ColorSchemeSource>(source) };
+        ProfileChooser  chooser { actions };
+
+        Fixture() { chooser.add(&sync); }
     };
 }
 
@@ -140,19 +144,5 @@ void ColorSchemeSyncTest::worksWithoutPlatformSupport()
     sync.start();
     std::unique_ptr<QWidget> widget(sync.createWidget());
     QVERIFY(!widget->isEnabled());
-    QVERIFY(actions.loaded.isEmpty());
-}
-
-void ColorSchemeSyncTest::reappliesAfterRescan()
-{
-    Fixture f;
-    f.sync.setSettings(SETTINGS);
-    f.sync.devicesChanged(true);
-    QVERIFY(f.actions.loaded.isEmpty());
-
-    f.source->set(ColorScheme::Dark);
-    f.sync.devicesChanged(false);
-    QCOMPARE(f.actions.loaded, QStringList("Night"));
-    f.sync.devicesChanged(true);
-    QCOMPARE(f.actions.loaded, QStringList({"Night", "Night"}));
+    QVERIFY(sync.wantedProfile().isEmpty());
 }

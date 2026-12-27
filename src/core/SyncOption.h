@@ -35,14 +35,20 @@ public:
     /// The list of OpenRGB profiles may have changed.
     virtual void            profilesChanged() {}
 
-    /// Another option has loaded a profile, which replaced everything shown on the devices.
+    /// The plugin has loaded a profile, which replaced everything shown on the devices.
     virtual void            profileLoaded() {}
 
-    /// Devices were added or removed. After a full rescan, OpenRGB has also loaded its startup
-    /// profile again.
-    virtual void            devicesChanged(bool rescanned) { Q_UNUSED(rescanned) }
+    /// Devices were added or removed.
+    virtual void            devicesChanged() {}
+
+    /// The profile this option wants to be loaded right now, or empty. If several options want one,
+    /// ProfileChooser decides.
+    virtual QString         wantedProfile() const { return QString(); }
 
 signals:
     /// The user changed something that needs to be saved.
     void settingsChanged();
+
+    /// wantedProfile() may have changed.
+    void wantedProfileChanged();
 };

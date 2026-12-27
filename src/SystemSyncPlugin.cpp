@@ -61,6 +61,7 @@ void SystemSyncPlugin::Load(OpenRGBPluginAPIInterface* plugin_api_ptr)
     m_api           = plugin_api_ptr;
     m_knownProfiles = profiles();
     m_options       = createSyncOptions(*this);
+    m_chooser       = std::make_unique<ProfileChooser>(static_cast<RGBActions&>(*this));
 
     const nlohmann::json settings = m_api->GetSettings(SETTINGS_KEY);
 
@@ -74,6 +75,7 @@ void SystemSyncPlugin::Load(OpenRGBPluginAPIInterface* plugin_api_ptr)
         }
 
         connect(option.get(), &SyncOption::settingsChanged, this, &SystemSyncPlugin::saveSettings);
+        m_chooser->add(option.get());
     }
 
     // OpenRGB loads its own startup or resume profile right after loading the plugins.
@@ -110,6 +112,7 @@ void SystemSyncPlugin::Unload()
 {
     m_devicesTimer.stop();
     delete m_page;
+    m_chooser.reset();
     m_options.clear();
     m_api = nullptr;
 }
@@ -174,12 +177,17 @@ void SystemSyncPlugin::handleDevicesChanged()
         return;
     }
 
-    const bool rescanned = m_rescanned;
-    m_rescanned = false;
+    // After a rescan, OpenRGB has loaded its startup profile again.
+    // For hotplugged devices, it applies the active profile itself.
+    if(m_rescanned)
+    {
+        m_rescanned = false;
+        m_chooser->reload();
+    }
 
     for(const std::unique_ptr<SyncOption>& option : m_options)
     {
-        option->devicesChanged(rescanned);
+        option->devicesChanged();
     }
 }
 
