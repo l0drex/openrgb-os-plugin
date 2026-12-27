@@ -18,7 +18,8 @@ namespace
     {
         QStringList profiles() const override           { return {"Desk", "Game"}; }
         bool        loadProfile(const QString&) override { return true; }
-        void        setColor(const QColor&) override    {}
+        std::vector<Device> devices() const override { return {}; }
+        void        setColor(const QColor&, const QStringList&) override {}
     };
 
     struct FakeSource : GameModeSource

@@ -2,6 +2,8 @@
 
 #include "SystemSyncPlugin.h"
 
+#include <algorithm>
+
 #include <QVBoxLayout>
 
 #include "options/SyncOptions.h"
@@ -21,6 +23,26 @@ namespace
     const unsigned int UPDATE_DEVICE_LIST           = 5;
 
     const int DEVICES_CHANGED_DELAY_MS              = 500;
+
+    /// OpenRGB has no IDs for devices. Like it does for profiles, ignore the parts of the location
+    /// that change between restarts.
+    QString deviceId(RGBControllerInterface* controller)
+    {
+        QString location = QString::fromStdString(controller->GetLocation());
+
+        if(location.startsWith(QLatin1String("HID: ")))
+        {
+            location.clear();
+        }
+        else if(location.startsWith(QLatin1String("I2C: ")))
+        {
+            location = location.section(QStringLiteral(", "), -1);
+        }
+
+        return QStringList({QString::fromStdString(controller->GetName()),
+                            QString::fromStdString(controller->GetSerial()),
+                            location}).join(QLatin1Char('|'));
+    }
 }
 
 SystemSyncPlugin::SystemSyncPlugin()
@@ -232,12 +254,35 @@ bool SystemSyncPlugin::loadProfile(const QString& name)
     return success;
 }
 
-void SystemSyncPlugin::setColor(const QColor& color)
+std::vector<Device> SystemSyncPlugin::devices() const
+{
+    std::vector<Device> devices;
+
+    for(RGBControllerInterface* controller : m_api->GetRGBControllers())
+    {
+        const Device device = {deviceId(controller), QString::fromStdString(controller->GetDisplayName())};
+
+        // Identical devices without a serial number can only be controlled together
+        if(std::find(devices.begin(), devices.end(), device) == devices.end())
+        {
+            devices.push_back(device);
+        }
+    }
+
+    return devices;
+}
+
+void SystemSyncPlugin::setColor(const QColor& color, const QStringList& devices)
 {
     const RGBColor rgb = ToRGBColor(color.red(), color.green(), color.blue());
 
     for(RGBControllerInterface* controller : m_api->GetRGBControllers())
     {
+        if(!devices.contains(deviceId(controller)))
+        {
+            continue;
+        }
+
         // Selects a mode that shows a static color, if there is one
         controller->SetCustomMode();
 

@@ -14,4 +14,6 @@ private slots:
     void reappliesWhenReplaced();
     void savesAndAppliesUserChanges();
     void worksWithoutPlatformSupport();
+    void skipsDeselectedDevices();
+    void selectsDevices();
 };

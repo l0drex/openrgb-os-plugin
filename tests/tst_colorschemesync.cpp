@@ -22,7 +22,8 @@ namespace
 
         QStringList profiles() const override               { return available; }
         bool        loadProfile(const QString& name) override { loaded << name; return true; }
-        void        setColor(const QColor&) override        {}
+        std::vector<Device> devices() const override { return {}; }
+        void        setColor(const QColor&, const QStringList&) override {}
     };
 
     struct FakeSource : ColorSchemeSource

@@ -6,7 +6,7 @@ An [OpenRGB](https://openrgb.org) plugin that syncs your RGB devices with the sy
 |---------------------|-----------------------------------------------------------|-------|---------|-------|
 | Game mode           | Loads a profile while a game is running                   | ✓     | –       | –     |
 | Dark and light mode | Loads one profile in dark mode and another in light mode  | ✓     | –       | –     |
-| Accent color        | Shows the accent color of the system on all devices       | ✓     | –       | –     |
+| Accent color        | Shows the accent color of the system on selected devices  | ✓     | –       | –     |
 
 ## Usage
 
@@ -18,7 +18,7 @@ profile), and whenever the setting changes in the system. Profiles and colors yo
 active until then.
 
 If several enabled options select a profile, the one furthest up in the tab wins. The accent color is
-shown on top of any profile.
+shown on top of any profile, on the devices you select. Devices you connect later are selected, too.
 
 *Game mode* follows [Feral GameMode](https://github.com/FeralInteractive/gamemode), so it only notices
 games that use it, for example those started with `gamemoderun`. When the game ends, the *otherwise*

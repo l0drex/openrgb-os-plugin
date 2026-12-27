@@ -44,7 +44,8 @@ public:
 private:
     QStringList         profiles() const override;
     bool                loadProfile(const QString& name) override;
-    void                setColor(const QColor& color) override;
+    std::vector<Device> devices() const override;
+    void                setColor(const QColor& color, const QStringList& devices) override;
 
     void                saveSettings();
     void                handleDevicesChanged();

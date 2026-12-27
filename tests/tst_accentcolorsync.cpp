@@ -15,11 +15,18 @@ namespace
 {
     struct FakeActions : RGBActions
     {
-        QStringList colors;
+        QStringList         colors;
+        QStringList         targets;
+        std::vector<Device> available {{"k", "Keyboard"}, {"m", "Mouse"}};
 
         QStringList profiles() const override               { return {}; }
         bool        loadProfile(const QString&) override    { return false; }
-        void        setColor(const QColor& color) override  { colors << color.name(); }
+        std::vector<Device> devices() const override        { return available; }
+        void        setColor(const QColor& color, const QStringList& devices) override
+        {
+            colors << color.name();
+            targets = devices;
+        }
     };
 
     struct FakeSource : AccentColorSource
@@ -28,7 +35,7 @@ namespace
         void set(const QColor& color)   { setCurrent(color); }
     };
 
-    const json SETTINGS = {{"enabled", true}};
+    const json SETTINGS = {{"enabled", true}, {"excluded_devices", json::array()}};
 
     struct Fixture
     {
@@ -98,4 +105,61 @@ void AccentColorSyncTest::worksWithoutPlatformSupport()
     std::unique_ptr<QWidget> widget(sync.createWidget());
     QVERIFY(!widget->isEnabled());
     QVERIFY(actions.colors.isEmpty());
+}
+
+void AccentColorSyncTest::skipsDeselectedDevices()
+{
+    Fixture f;
+    f.sync.setSettings({{"enabled", true}, {"excluded_devices", {"m", 5}}});
+    f.source->set(Qt::red);
+    QCOMPARE(f.actions.targets, QStringList("k"));
+
+    // New devices are selected
+    f.actions.available.push_back({"h", "Headset"});
+    f.sync.devicesChanged();
+    QCOMPARE(f.actions.targets, QStringList({"k", "h"}));
+
+    f.actions.colors.clear();
+    f.actions.available = {{"m", "Mouse"}};
+    f.sync.devicesChanged();
+    QVERIFY(f.actions.colors.isEmpty());
+
+    f.sync.setSettings({{"enabled", true}, {"excluded_devices", 1}});
+    QCOMPARE(f.sync.settings(), SETTINGS);
+}
+
+void AccentColorSyncTest::selectsDevices()
+{
+    Fixture     f;
+    QSignalSpy  released(&f.sync, &SyncOption::devicesReleased);
+    f.source->set(Qt::red);
+
+    std::unique_ptr<QWidget> widget(f.sync.createWidget());
+    // The first one enables the option
+    const auto boxes = [&widget]() { return widget->findChildren<QCheckBox*>(); };
+    QCOMPARE(int(boxes().size()), 3);
+
+    boxes()[2]->setChecked(false);
+    QVERIFY(released.isEmpty());
+    boxes()[0]->setChecked(true);
+    QCOMPARE(f.actions.targets, QStringList("k"));
+
+    boxes()[2]->setChecked(true);
+    QCOMPARE(f.actions.targets, QStringList({"k", "m"}));
+    boxes()[1]->setChecked(false);
+    QCOMPARE(int(released.count()), 1);
+
+    // The mouse is gone, and the keyboard stays deselected
+    f.actions.available = {{"k", "Keyboard"}, {"h", "Headset"}};
+    f.sync.devicesChanged();
+    QCOMPARE(boxes()[1]->text(), QString("Keyboard"));
+    QVERIFY(!boxes()[1]->isChecked());
+    QVERIFY(boxes()[2]->isChecked());
+
+    boxes()[0]->setChecked(false);
+    QCOMPARE(int(released.count()), 2);
+
+    f.actions.available.clear();
+    f.sync.devicesChanged();
+    QCOMPARE(int(boxes().size()), 1);
 }

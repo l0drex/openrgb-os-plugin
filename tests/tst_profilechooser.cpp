@@ -16,7 +16,8 @@ namespace
 
         QStringList profiles() const override                   { return {}; }
         bool        loadProfile(const QString& name) override   { loaded << name; return true; }
-        void        setColor(const QColor&) override            {}
+        std::vector<Device> devices() const override { return {}; }
+        void        setColor(const QColor&, const QStringList&) override {}
     };
 
     struct FakeOption : SyncOption
@@ -89,4 +90,7 @@ void ProfileChooserTest::reloads()
     f.first.want("Work");
     f.chooser.reload();
     QCOMPARE(f.actions.loaded, QStringList({"Work", "Work"}));
+
+    emit f.second.devicesReleased();
+    QCOMPARE(int(f.actions.loaded.size()), 3);
 }

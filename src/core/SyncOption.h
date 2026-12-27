@@ -51,4 +51,7 @@ signals:
 
     /// wantedProfile() may have changed.
     void wantedProfileChanged();
+
+    /// The option no longer controls devices it has changed before. They get the profile back.
+    void devicesReleased();
 };

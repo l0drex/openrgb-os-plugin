@@ -14,6 +14,7 @@ void ProfileChooser::add(SyncOption* option)
 {
     m_options.push_back(option);
     connect(option, &SyncOption::wantedProfileChanged, this, &ProfileChooser::update);
+    connect(option, &SyncOption::devicesReleased, this, &ProfileChooser::reload);
 }
 
 void ProfileChooser::reload()
