@@ -10,8 +10,7 @@
 #include "core/SyncOption.h"
 #include "platform/ColorSchemeSource.h"
 
-class QComboBox;
-class QGroupBox;
+class ProfileBox;
 class QLabel;
 
 /// Wants one profile in dark mode and another one in light mode.
@@ -33,18 +32,17 @@ public:
     QString         wantedProfile() const override;
 
 private:
-    QComboBox*      createProfileBox(QString& setting);
-    void            fillProfileBox(QComboBox* box, const QString& selected);
+    ProfileBox*     createProfileBox(QString& setting);
     void            updateStatus();
 
     RGBActions&                         m_actions;
     std::unique_ptr<ColorSchemeSource>  m_source;
 
-    bool                m_enabled = false;
-    QString             m_darkProfile;
-    QString             m_lightProfile;
+    bool                 m_enabled = false;
+    QString              m_darkProfile;
+    QString              m_lightProfile;
 
-    QPointer<QComboBox> m_darkBox;
-    QPointer<QComboBox> m_lightBox;
-    QPointer<QLabel>    m_status;
+    QPointer<ProfileBox> m_darkBox;
+    QPointer<ProfileBox> m_lightBox;
+    QPointer<QLabel>     m_status;
 };

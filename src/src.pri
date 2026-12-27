@@ -12,6 +12,7 @@ HEADERS += \
     $$PWD/platform/AccentColorSource.h \
     $$PWD/platform/ColorSchemeSource.h \
     $$PWD/platform/Platform.h \
+    $$PWD/ui/ProfileBox.h \
     $$PWD/ui/SyncPage.h
 
 SOURCES += \
@@ -19,6 +20,7 @@ SOURCES += \
     $$PWD/options/AccentColorSync.cpp \
     $$PWD/options/ColorSchemeSync.cpp \
     $$PWD/options/SyncOptions.cpp \
+    $$PWD/ui/ProfileBox.cpp \
     $$PWD/ui/SyncPage.cpp
 
 # Each platform provides one implementation of platform/Platform.h

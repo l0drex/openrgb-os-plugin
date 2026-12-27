@@ -2,11 +2,11 @@
 
 #include "ColorSchemeSync.h"
 
-#include <QComboBox>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QLabel>
-#include <QSignalBlocker>
+
+#include "ui/ProfileBox.h"
 
 namespace
 {
@@ -125,14 +125,13 @@ QWidget* ColorSchemeSync::createWidget()
     return group;
 }
 
-QComboBox* ColorSchemeSync::createProfileBox(QString& setting)
+ProfileBox* ColorSchemeSync::createProfileBox(QString& setting)
 {
-    QComboBox* box = new QComboBox();
-    fillProfileBox(box, setting);
+    ProfileBox* box = new ProfileBox(m_actions, setting);
 
-    connect(box, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, box, &setting]()
+    connect(box, &ProfileBox::profileSelected, this, [this, &setting](const QString& name)
     {
-        setting = box->currentData().toString();
+        setting = name;
         emit settingsChanged();
         emit wantedProfileChanged();
     });
@@ -140,33 +139,12 @@ QComboBox* ColorSchemeSync::createProfileBox(QString& setting)
     return box;
 }
 
-void ColorSchemeSync::fillProfileBox(QComboBox* box, const QString& selected)
-{
-    const QSignalBlocker blocker(box);
-
-    box->clear();
-    box->addItem(tr("Do nothing"), QString());
-
-    for(const QString& profile : m_actions.profiles())
-    {
-        box->addItem(profile, profile);
-    }
-
-    // Keep a deleted profile selected, instead of silently changing the setting
-    if(box->findData(selected) < 0)
-    {
-        box->addItem(tr("%1 (missing)").arg(selected), selected);
-    }
-
-    box->setCurrentIndex(box->findData(selected));
-}
-
 void ColorSchemeSync::profilesChanged()
 {
     if(m_darkBox && m_lightBox)
     {
-        fillProfileBox(m_darkBox, m_darkProfile);
-        fillProfileBox(m_lightBox, m_lightProfile);
+        m_darkBox->refresh();
+        m_lightBox->refresh();
     }
 }
 
